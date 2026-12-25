@@ -11,6 +11,7 @@ assistants and coding agents to Uniq. It holds no code from the Uniq service its
 | `plugin.json`, `mcp.json` | An [Agent Plugins](https://agent-plugins.org/specification) manifest: the Uniq MCP server and the skills below |
 | `.claude-plugin/plugin.json`, `.mcp.json` | The same plugin for Claude Code |
 | `skills/` | Agent skills for finding jobs and hiring numbers in Israel with Uniq's public jobs API |
+| `packages/jobs` | [`uniq-jobs`](https://www.npmjs.com/package/uniq-jobs) on npm: a small client for the public jobs API |
 
 ## Connect your AI assistant to your Uniq account
 
