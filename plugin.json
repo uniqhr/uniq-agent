@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "uniq",
+  "displayName": "Uniq",
+  "version": "0.1.0",
+  "description": "Your Uniq job matches and career agent in your AI assistant: matches in Israel, why each one fits, your applications and the hiring market.",
+  "author": { "name": "Uniq", "url": "https://uniq.team" },
+  "homepage": "https://uniq.team/developers",
+  "repository": "https://github.com/uniqhr/uniq-agent",
+  "privacyPolicyUrl": "https://uniq.team/privacy",
+  "termsOfServiceUrl": "https://uniq.team/terms",
+  "keywords": ["jobs", "careers", "israel", "job-search", "mcp"]
+}

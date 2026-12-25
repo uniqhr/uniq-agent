@@ -1,0 +1,9 @@
+{
+  "name": "uniq",
+  "version": "0.1.0",
+  "description": "Your Uniq job matches and career agent in Claude: matches in Israel, why each one fits, your applications and the hiring market.",
+  "author": { "name": "Uniq", "url": "https://uniq.team" },
+  "homepage": "https://uniq.team/developers",
+  "repository": "https://github.com/uniqhr/uniq-agent",
+  "keywords": ["jobs", "careers", "israel", "job-search", "mcp"]
+}

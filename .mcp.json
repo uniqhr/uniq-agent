@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "uniq": { "type": "http", "url": "https://uniq.team/mcp" }
+  }
+}

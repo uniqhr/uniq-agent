@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/mcp.schema.json",
+  "mcpServers": {
+    "uniq": { "type": "streamable-http", "url": "https://uniq.team/mcp" }
+  }
+}
