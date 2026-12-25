@@ -1,6 +1,6 @@
 # uniq-jobs
 
-Open jobs in Israel from [Uniq](https://uniq.team)'s public jobs API: open roles, the companies hiring and the hiring
+The Uniq jobs API client and command line. Open jobs in Israel from [Uniq](https://uniq.team)'s public jobs API: open roles, the companies hiring and the hiring
 numbers. No sign-in, no key, no dependencies. Node 18 or later, Deno, Bun and browsers.
 
 ```bash
@@ -21,6 +21,22 @@ const answer = await ask("data analyst jobs in Haifa");
 
 Each role's `url` is its page on uniq.team. The person opens it and signs in to read the role in full, save it, see
 how well it fits them and apply.
+
+## Command line
+
+```bash
+npx uniq-jobs search --family engineering --city tel-aviv --level senior
+npx uniq-jobs market --family product
+npx uniq-jobs companies --city haifa --limit 10
+npx uniq-jobs ask "data analyst jobs in Haifa"
+npx uniq-jobs job <id>
+npx uniq-jobs mcp
+```
+
+Add `--json` to any command for machine output: the API's JSON on stdout and nothing else. `--help` works on every
+command, and `--version` prints the version. Results go to stdout and messages to stderr. The exit code is 0 on
+success, 1 when the API answers an error and 2 for a wrong command or option. It never reads stdin, needs no key, and
+only reads: nothing is sent, saved or paid.
 
 ## Methods
 

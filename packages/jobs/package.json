@@ -1,19 +1,58 @@
 {
   "name": "uniq-jobs",
-  "version": "0.1.0",
-  "description": "Open jobs in Israel from Uniq's public jobs API: roles, companies hiring and hiring numbers, each role linked to its page on uniq.team. No key, no dependencies.",
+  "version": "0.2.0",
+  "description": "Uniq jobs API client and command line: open jobs in Israel, the companies hiring and hiring numbers, each role linked to its page on uniq.team. No key, no dependencies.",
   "type": "module",
   "main": "./index.js",
   "types": "./index.d.ts",
-  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
-  "files": ["index.js", "index.d.ts", "README.md", "LICENSE"],
-  "engines": { "node": ">=18" },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "cli.js",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "sideEffects": false,
-  "scripts": { "test": "node test.mjs", "test:live": "node test.mjs --live" },
-  "keywords": ["jobs", "israel", "job-search", "careers", "hiring", "uniq", "mcp", "ai-agents"],
+  "scripts": {
+    "test": "node test.mjs",
+    "test:live": "node test.mjs --live"
+  },
+  "keywords": [
+    "uniq",
+    "uniq.team",
+    "jobs",
+    "israel",
+    "job-search",
+    "careers",
+    "hiring",
+    "cli",
+    "mcp",
+    "ai-agents"
+  ],
   "homepage": "https://uniq.team/developers",
-  "repository": { "type": "git", "url": "git+https://github.com/uniqhr/uniq-agent.git", "directory": "packages/jobs" },
-  "bugs": { "url": "https://github.com/uniqhr/uniq-agent/issues", "email": "hello@uniq.team" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uniqhr/uniq-agent.git",
+    "directory": "packages/jobs"
+  },
+  "bugs": {
+    "url": "https://github.com/uniqhr/uniq-agent/issues",
+    "email": "hello@uniq.team"
+  },
   "author": "Uniq (https://uniq.team)",
-  "license": "MIT"
+  "license": "MIT",
+  "bin": {
+    "uniq-jobs": "bin/cli.js"
+  }
 }
