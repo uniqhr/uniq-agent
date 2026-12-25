@@ -8,6 +8,12 @@ import { createClient, UniqApiError, FAMILIES, CITIES, LEVELS, MCP_SERVER } from
 const { version } = createRequire(import.meta.url)("./package.json");
 const out = (s) => process.stdout.write(s + "\n");
 const err = (s) => process.stderr.write(s + "\n");
+// Text from the API (titles and company names come from employers' career pages) is printed with its control and
+// bidi characters taken out, so it can't move the cursor, rewrite the screen or reorder a line (CWE-150).
+const UNSAFE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g;
+const clean = (v) => String(v ?? "").replace(UNSAFE, " ");
+// --json: JSON.stringify already escapes U+0000 to U+001F; U+007F to U+009F and the bidi marks are escaped too.
+const safeJson = (data) => JSON.stringify(data, null, 2).replace(/[\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
 
 const HELP = {
   main: `uniq-jobs ${version}: open jobs in Israel from Uniq (https://uniq.team)
@@ -110,7 +116,7 @@ function filters(command, values) {
   return f;
 }
 
-const job = (j) => `${j.title}  ·  ${j.company}${j.cityLabel ? `  ·  ${j.cityLabel}` : ""}${j.level ? `  ·  ${j.level}` : ""}${j.postedAt ? `  ·  ${j.postedAt}` : ""}\n  ${j.url}`;
+const job = (j) => `${clean(j.title)}  ·  ${clean(j.company)}${j.cityLabel ? `  ·  ${clean(j.cityLabel)}` : ""}${j.level ? `  ·  ${clean(j.level)}` : ""}${j.postedAt ? `  ·  ${clean(j.postedAt)}` : ""}\n  ${clean(j.url)}`;
 
 async function run(argv, client) {
   const { command, rest, values } = parse(argv);
@@ -120,15 +126,15 @@ async function run(argv, client) {
   if (values.help) { out(HELP[command]); return 0; }
   const f = filters(command, values);
   const json = Boolean(values.json);
-  const print = (data, human) => { if (json) out(JSON.stringify(data, null, 2)); else human(data); };
+  const print = (data, human) => { if (json) out(safeJson(data)); else human(data); };
 
   if (command === "search" || command === "companies") {
     if (rest.length) throw new UsageError(`"${command}" takes no words; use --q "${rest.join(" ")}"`);
     const page = command === "search" ? await client.searchJobs(f) : await client.getCompanies(f);
     print(page, (p) => {
       if (!p.data?.length) { err("Nothing matches. Try fewer filters."); return; }
-      out(p.data.map(command === "search" ? job : (c) => `${c.name}  ·  ${c.openRoles} open roles\n  ${c.url}`).join("\n"));
-      err(`\n${p.data.length} of ${p.total}${p.nextCursor ? `. Next page: --cursor ${p.nextCursor}` : ""}`);
+      out(p.data.map(command === "search" ? job : (c) => `${clean(c.name)}  ·  ${clean(c.openRoles)} open roles\n  ${clean(c.url)}`).join("\n"));
+      err(`\n${p.data.length} of ${clean(p.total)}${p.nextCursor ? `. Next page: --cursor ${clean(p.nextCursor)}` : ""}`);
     });
     return 0;
   }
@@ -142,8 +148,8 @@ async function run(argv, client) {
     if (rest.length) throw new UsageError('"market" takes no words. See: uniq-jobs market --help');
     const m = await client.getMarket(f);
     print(m, (x) => {
-      out(`${x.totals?.openRoles ?? "?"} open roles, ${x.totals?.newLast7Days ?? "?"} new in the last 7 days (${x.scope || "Israel"}, as of ${x.updatedAt})`);
-      for (const s of x.segments || []) out(`  ${String(s.familyLabel || s.family).padEnd(24)} ${String(s.openRoles).padStart(6)}  (+${s.newLast7Days ?? 0} this week)`);
+      out(`${clean(x.totals?.openRoles ?? "?")} open roles, ${clean(x.totals?.newLast7Days ?? "?")} new in the last 7 days (${clean(x.scope || "Israel")}, as of ${clean(x.updatedAt)})`);
+      for (const s of x.segments || []) out(`  ${clean(s.familyLabel || s.family).padEnd(24)} ${clean(s.openRoles).padStart(6)}  (+${clean(s.newLast7Days ?? 0)} this week)`);
     });
     return 0;
   }
@@ -152,8 +158,8 @@ async function run(argv, client) {
     if (!text) throw new UsageError('Usage: uniq-jobs ask "senior backend jobs in Tel Aviv"');
     const a = await client.ask(text);
     print(a, (x) => {
-      if (!x.results?.length) { err(x.error?.message || "No open roles match."); return; }
-      out(x.results.map((r) => `${r.title || r.name}  ·  ${r.hiringOrganization?.name || ""}\n  ${r.url}`).join("\n"));
+      if (!x.results?.length) { err(clean(x.error?.message || "No open roles match.")); return; }
+      out(x.results.map((r) => `${clean(r.title || r.name)}  ·  ${clean(r.hiringOrganization?.name || "")}\n  ${clean(r.url)}`).join("\n"));
     });
     return 0;
   }
@@ -169,8 +175,8 @@ export async function main(argv = process.argv.slice(2), client = createClient({
   try { return await run(argv, client); }
   catch (e) {
     if (e instanceof UsageError) { err(`uniq-jobs: ${e.message}`); return 2; }
-    if (e instanceof UniqApiError) { err(`uniq-jobs: ${e.message} (${e.status}${e.code ? ` ${e.code}` : ""})${e.hint ? `\n${e.hint}` : ""}${e.retryAfter ? `\nTry again in ${e.retryAfter} seconds.` : ""}`); return 1; }
-    err(`uniq-jobs: ${e?.message || e}`); return 1;
+    if (e instanceof UniqApiError) { err(`uniq-jobs: ${clean(e.message)} (${clean(e.status)}${e.code ? ` ${clean(e.code)}` : ""})${e.hint ? `\n${clean(e.hint)}` : ""}${e.retryAfter ? `\nTry again in ${clean(e.retryAfter)} seconds.` : ""}`); return 1; }
+    err(`uniq-jobs: ${clean(e?.message || e)}`); return 1;
   }
 }
 

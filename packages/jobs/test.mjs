@@ -51,6 +51,15 @@ c1 = await capture(["search"], createClient({ fetch: fake(200, fakePage) }));
 assert.equal(c1.code, 0); assert.match(c1.out, /Dev  ·  Co\n  https:\/\/uniq\.team\/role\/a/); assert.match(c1.err, /1 of 1/);
 c1 = await capture(["market", "--json"], createClient({ fetch: fake(429, { code: "RATE_LIMITED", hint: "Wait.", title: "Too many requests" }, { "Retry-After": "5" }) }));
 assert.equal(c1.code, 1); assert.equal(c1.out, ""); assert.match(c1.err, /429 RATE_LIMITED[\s\S]*Try again in 5 seconds/);
+// Control and bidi characters from the API never reach the terminal (CWE-150), in plain or --json output.
+const evil = { data: [{ id: "e", title: "Dev\u001b[2J\u001b]0;pwned\u0007", company: "Co\u202eoC\u009b31m", url: "https://uniq.team/role/e\r\nFAKE" }], total: 1, nextCursor: "n\u001b[A" };
+const BAD = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/;
+c1 = await capture(["search"], createClient({ fetch: fake(200, evil) }));
+assert.equal(c1.code, 0); assert.ok(!BAD.test(c1.out) && !BAD.test(c1.err), JSON.stringify(c1.out + c1.err)); assert.ok(!c1.out.includes("\nFAKE"), "no injected line");
+c1 = await capture(["search", "--json"], createClient({ fetch: fake(200, evil) }));
+assert.ok(!BAD.test(c1.out), "json output escapes them"); assert.deepEqual(JSON.parse(c1.out), evil, "and stays the same data");
+c1 = await capture(["market"], createClient({ fetch: fake(400, { code: "X\u001b[31m", hint: "h\u0007", title: "bad\u001b]8;;x" }) }));
+assert.equal(c1.code, 1); assert.ok(!BAD.test(c1.err), JSON.stringify(c1.err));
 console.log("offline: ok");
 
 if (process.argv.includes("--live")) {
